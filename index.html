@@ -156,7 +156,15 @@ import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmai
 import {getFirestore,collection,addDoc,doc,setDoc,getDoc,updateDoc,deleteDoc,onSnapshot,query,where,serverTimestamp,arrayUnion,arrayRemove} from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 import {getStorage,ref,uploadBytes,getDownloadURL} from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js';
 
-const firebaseConfig={apiKey:'AIzaSyC92GlUyRJMnlSEUc9wR7Jgawp8sD8RrI',authDomain:'school-repair-hub.firebaseapp.com',projectId:'school-repair-hub',storageBucket:'school-repair-hub.appspot.com',messagingSenderId:'698384234693',appId:'1:698384234693:web:9124ff8a42f46c5f658ac'};
+const firebaseConfig={
+  apiKey:'AIzaSyC92GlUyRJMnlSEUc9wR7Jgawp8sD8RrI',
+  authDomain:'school-repair-hub.firebaseapp.com',
+  projectId:'school-repair-hub',
+  storageBucket:'school-repair-hub.firebasestorage.app',
+  messagingSenderId:'698384234693',
+  appId:'1:698384234693:web:9124fff8a42f46c5f658ac'
+};[cite: 5]
+
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app);
 
 let currentUser=null,currentProfile=null,repairs=[],workshops=[],currentFilter='all',activeConversation=null,blocked=[],unsubChat=null;
