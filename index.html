@@ -163,7 +163,7 @@ const firebaseConfig={
   storageBucket:'school-repair-hub.firebasestorage.app',
   messagingSenderId:'698384234693',
   appId:'1:698384234693:web:9124fff8a42f46c5f658ac'
-};[cite: 5]
+};
 
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app);
 
@@ -438,40 +438,4 @@ onSnapshot(collection(db,'repairs'),s=>{
   renderStats();
 },err=>{
   console.error('Repairs-Sync:',err);
-  document.getElementById('repair-list').innerHTML=`<div class="empty">Firestore-Lesezugriff fehlgeschlagen (${esc(err.code||err.message)}). Bitte Firestore-Regeln prüfen.</div>`;
-});
-
-onSnapshot(collection(db,'workshops'),s=>{
-  workshops=s.docs.map(d=>({id:d.id,...d.data()}));
-  renderWorkshops();
-},err=>console.error('Workshops-Sync:',err));
-
-onAuthStateChanged(auth,async user=>{
-  currentUser=user;
-  if(user){
-    try{
-      const snap=await getDoc(doc(db,'users',user.uid));
-      currentProfile=snap.exists()?snap.data():{name:user.displayName||'Schüler'};
-      blocked=currentProfile.blockedUsers||[];
-    }catch(_){
-      currentProfile={name:user.displayName||'Schüler'};
-      blocked=[];
-    }
-    document.getElementById('user-chip').innerHTML=`<div class="avatar">${esc((currentProfile.name||'?')[0].toUpperCase())}</div><span>${esc(currentProfile.name)}</span>`;
-    document.getElementById('listing-login').style.display='none';
-  }else{
-    if(unsubChat){unsubChat();unsubChat=null}
-    currentProfile=null;
-    blocked=[];
-    document.getElementById('user-chip').innerHTML='<div class="avatar">?</div><span>Nicht angemeldet</span>';
-    document.getElementById('listing-login').style.display='block';
-  }
-  renderProfile();
-  renderRepairList();
-});
-
-window.auth=auth;
-window.logout=()=>signOut(auth);
-</script>
-</body>
-</html>
+  document.getElementById('repair-list
