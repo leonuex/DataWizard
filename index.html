@@ -436,6 +436,7 @@ onSnapshot(collection(db,'repairs'),s=>{
   repairs=s.docs.map(d=>({id:d.id,...d.data()}));
   renderRepairList();
   renderStats();
-},err=>{
+  },err=>{
   console.error('Repairs-Sync:',err);
-  document.getElementById('repair-list
+  document.getElementById('repair-list').innerHTML=`<div class="empty">Firestore-Lesezugriff fehlgeschlagen (${esc(err.code||err.message)}). Bitte Firestore-Regeln prüfen.</div>`;
+});
