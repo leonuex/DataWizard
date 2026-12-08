@@ -298,14 +298,32 @@ function renderProfile(){
   const p=currentProfile||{};
   el.innerHTML=`<section class="card profile"><div class="profile-avatar">${esc((p.name||'?')[0].toUpperCase())}</div><div><h1>${esc(p.name||'Schüler')}</h1><p class="muted">Klasse ${esc(p.className||'–')} · ${esc(currentUser.email)}</p><div class="rating" style="margin:13px 0">★★★★★ <span class="muted">Noch keine Bewertungen</span></div><p class="muted">Dein Profil ist nur für angemeldete Mitglieder sichtbar. Teile keine privaten Kontaktdaten öffentlich.</p><div class="actions"><button class="btn-secondary" onclick="window.logout()">Abmelden</button><button class="btn-danger" onclick="alert('Für eine echte Löschung bitte das Moderationsteam kontaktieren.')">Profil melden</button></div></div></section><section class="card" style="margin-top:18px"><h2>Blockierte Nutzer</h2><p class="muted">Blockierte Nutzer werden dir nicht mehr im Marktplatz angezeigt.</p><p style="margin-top:10px">${blocked.length?blocked.length+' Nutzer blockiert':'Noch niemand blockiert.'}</p></section>`;
 }
-
 function renderConversations(){
   if(!currentUser){document.getElementById('message-login').style.display='block';return}
   document.getElementById('message-login').style.display='none';
   const list=document.getElementById('conversation-list');
-  list.innerHTML='<div class="empty">Wähle einen Kontakt aus einem Inserat.</div>';
-  if(activeConversation)loadChat(activeConversation);
+  const q=query(collection(db,'messages'),where('participants','array-contains',currentUser.uid));
+  onSnapshot(q,async s=>{
+    const partnerIds=[...new Set(s.docs.flatMap(d=>d.data().participants||[]).filter(id=>id!==currentUser.uid))];
+    if(activeConversation&&!partnerIds.includes(activeConversation))partnerIds.unshift(activeConversation);
+    if(!partnerIds.length){
+      list.innerHTML='<div class="empty">Noch keine Gespräche. Starte eins über ein Inserat!</div>';
+      return;
+    }
+    const items=await Promise.all(partnerIds.map(async uid=>{
+      let name='Schüler';
+      try{const u=await getDoc(doc(db,'users',uid));if(u.exists()&&u.data().name)name=u.data().name}catch(_){}
+      return `<div class="conversation ${activeConversation===uid?'active':''}" onclick="startMessage('${uid}')">${esc(name)}</div>`;
+    }));
+    list.innerHTML=items.join('');
+    if(!activeConversation)activeConversation=partnerIds[0];
+    loadChat(activeConversation);
+  },err=>{
+    console.error('Inbox-Fehler:',err);
+    list.innerHTML=`<div class="empty">Fehler beim Laden (${esc(err.code||err.message)})</div>`;
+  });
 }
+
 
 async function loadChat(uid){
   if(unsubChat){unsubChat();unsubChat=null}
