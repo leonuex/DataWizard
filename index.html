@@ -132,6 +132,9 @@
       <div class="form-group"><label>E-Mail</label><input id="auth-email" type="email" required></div>
       <div class="form-group"><label>Passwort</label><input id="auth-password" type="password" minlength="6" required></div>
       <button class="btn-primary" id="auth-submit">Konto erstellen</button>
+      <button class="btn-primary" id="auth-submit">Konto erstellen</button>
+      <button type="button" class="btn-secondary" id="reset-password-btn" style="margin-top:8px;width:100%">Passwort vergessen?</button>
+    </form>
     </form>
     <p id="auth-switch" class="muted" style="margin-top:15px;text-align:center"></p>
   </div>
@@ -151,7 +154,7 @@
 
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
-import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile} from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,signInWithEmailAndPassword,signOut,updateProfile} from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
 import {getFirestore,collection,addDoc,doc,setDoc,getDoc,updateDoc,deleteDoc,onSnapshot,query,where,serverTimestamp,arrayUnion,arrayRemove} from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 import {getStorage,ref,uploadBytes,getDownloadURL} from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js';
 
@@ -355,17 +358,26 @@ document.getElementById('auth-form').addEventListener('submit',async e=>{
   try{
     if(mode==='login'){
       await signInWithEmailAndPassword(auth,document.getElementById('auth-email').value,document.getElementById('auth-password').value);
-    }else{
+  }else{
       const cred=await createUserWithEmailAndPassword(auth,document.getElementById('auth-email').value,document.getElementById('auth-password').value);
       const name=document.getElementById('auth-name').value,className=document.getElementById('auth-class').value;
       await updateProfile(cred.user,{displayName:name});
       await setDoc(doc(db,'users',cred.user.uid),{name,className,email:cred.user.email,blockedUsers:[],createdAt:serverTimestamp()});
+      await sendEmailVerification(cred.user);
+      alert('Konto erstellt! Bitte prüfe dein Postfach und bestätige den Link.');
     }
     closeModal('auth-modal');
     f.reset();
   }catch(err){alert('Anmeldung fehlgeschlagen: '+err.message)}
 });
-
+document.getElementById('reset-password-btn').addEventListener('click',async()=>{
+  const email=document.getElementById('auth-email').value.trim();
+  if(!email){alert('Bitte gib zuerst deine E-Mail-Adresse oben ein.');return}
+  try{
+    await sendPasswordResetEmail(auth,email);
+    alert('Link zum Zurücksetzen wurde an '+email+' gesendet (auch Spam-Ordner prüfen).');
+  }catch(err){alert('Fehler beim Senden: '+err.message)}
+});
 document.getElementById('repair-form').addEventListener('submit',async e=>{
   e.preventDefault();
   requireLogin(async()=>{
